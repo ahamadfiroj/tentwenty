@@ -8,12 +8,12 @@ export interface TableColumn {
   sortable?: boolean
   width?: string
   align?: 'left' | 'center' | 'right'
-  render?: (value: any, row: any, index: number) => React.ReactNode
+  render?: (value: unknown, row: Record<string, unknown>, index: number) => React.ReactNode
 }
 
 export interface TableProps {
   columns: TableColumn[]
-  data: any[]
+  data: Record<string, unknown>[]
   loading?: boolean
   emptyMessage?: string
   onSort?: (key: string) => void
@@ -22,11 +22,11 @@ export interface TableProps {
     direction: 'asc' | 'desc'
   }
   getSortIcon?: (field: string) => React.ReactNode
-  onRowClick?: (row: any, index: number) => void
+  onRowClick?: (row: Record<string, unknown>, index: number) => void
   className?: string
   headerClassName?: string
   bodyClassName?: string
-  rowClassName?: string | ((row: any, index: number) => string)
+  rowClassName?: string | ((row: Record<string, unknown>, index: number) => string)
 }
 
 const Table: React.FC<TableProps> = ({
@@ -34,7 +34,6 @@ const Table: React.FC<TableProps> = ({
   data,
   emptyMessage = 'No data available',
   onSort,
-  sortConfig,
   getSortIcon,
   onRowClick,
   className = '',
@@ -66,18 +65,18 @@ const Table: React.FC<TableProps> = ({
     }
   }
 
-  const getRowClassName = (row: any, index: number) => {
+  const getRowClassName = (row: Record<string, unknown>, index: number) => {
     if (typeof rowClassName === 'function') {
       return rowClassName(row, index)
     }
     return rowClassName
   }
 
-  const renderCellContent = (column: TableColumn, row: any, index: number) => {
+  const renderCellContent = (column: TableColumn, row: Record<string, unknown>, index: number): React.ReactNode => {
     if (column.render) {
       return column.render(row[column.key], row, index)
     }
-    return row[column.key]
+    return String(row[column.key] ?? '')
   }
 
   return (
@@ -120,13 +119,13 @@ const Table: React.FC<TableProps> = ({
           ) : (
             data.map((row, index) => (
               <tr
-                key={row.id || index}
+                key={String(row.id) || index}
                 className={`hover:bg-gray-50 ${onRowClick ? 'cursor-pointer' : ''} ${getRowClassName(row, index)}`}
                 onClick={() => onRowClick && onRowClick(row, index)}
               >
                 {columns.map((column) => (
                   <td
-                    key={`${row.id || index}-${column.key}`}
+                    key={`${String(row.id) || index}-${column.key}`}
                     className={`px-6 py-4 whitespace-nowrap text-sm text-gray-900 ${getTextAlign(column.align)}`}
                   >
                     {renderCellContent(column, row, index)}

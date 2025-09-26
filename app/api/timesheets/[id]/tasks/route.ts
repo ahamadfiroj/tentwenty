@@ -6,7 +6,7 @@ import { authOptions } from '../../../auth/[...nextauth]/route'
 
 export async function POST(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const session = await getServerSession(authOptions)
@@ -15,6 +15,7 @@ export async function POST(
     }
 
     await connectDB()
+    const { id } = await params
 
     const body = await request.json()
     const { taskName, projectName, workType, taskDescription, hours, date } = body
@@ -30,7 +31,7 @@ export async function POST(
     }
 
     const timesheet = await Timesheet.findOne({
-      _id: params.id,
+      _id: id,
       $or: [
         { userId: session.user.id },
         { userId: session.user.email }

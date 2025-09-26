@@ -1,11 +1,11 @@
 'use client'
 
-import { useSession, signOut } from 'next-auth/react'
+import { useSession } from 'next-auth/react'
 import { useRouter, useParams } from 'next/navigation'
-import { useEffect, useState } from 'react'
-import { ChevronDownIcon, EllipsisHorizontalIcon, PlusIcon } from '@heroicons/react/24/outline'
+import { useEffect, useState, useCallback } from 'react'
+import { EllipsisHorizontalIcon, PlusIcon } from '@heroicons/react/24/outline'
 import TaskForm from '../../../components/TaskForm'
-import { timesheetApi, dateUtils, ApiTimesheet, ApiTask, ApiError } from '@/lib/api'
+import { timesheetApi, dateUtils, ApiTimesheet, ApiError } from '@/lib/api'
 import LoadingOverlay from '@/components/LoadingOverlay'
 import Footer from '@/components/Footer'
 import Navigation from '@/components/Navigation'
@@ -44,13 +44,7 @@ export default function TimesheetDetailsPage() {
     }
   }, [status, router])
 
-  useEffect(() => {
-    if (status === 'authenticated' && params.id) {
-      loadTimesheet()
-    }
-  }, [status, params.id])
-
-  const loadTimesheet = async () => {
+  const loadTimesheet = useCallback(async () => {
     try {
       setLoading(true)
       setError(null)
@@ -70,7 +64,13 @@ export default function TimesheetDetailsPage() {
     } finally {
       setLoading(false)
     }
-  }
+  }, [params.id])
+
+  useEffect(() => {
+    if (status === 'authenticated' && params.id) {
+      loadTimesheet()
+    }
+  }, [status, params.id, loadTimesheet])
 
   const formatTimesheetForDisplay = (timesheet: ApiTimesheet): DayData[] => {
     const startDate = new Date(timesheet.weekStartDate)
@@ -179,7 +179,6 @@ export default function TimesheetDetailsPage() {
       }
 
       // Convert display date to ISO format
-      const currentYear = timesheet.year
       // Parse the display date (e.g., "Dec 23") and create proper date
       let isoDate: string
       if (editingTask) {
@@ -240,7 +239,7 @@ export default function TimesheetDetailsPage() {
             <div className="px-6 py-6 border-b border-gray-200">
               <div className="flex justify-between items-start mb-4">
                 <div>
-                  <h1 className="text-2xl font-semibold text-gray-900 mb-2">This week's timesheet</h1>
+                  <h1 className="text-2xl font-semibold text-gray-900 mb-2">This week&apos;s timesheet</h1>
                   <p className="text-sm text-gray-500">
                     {dateUtils.formatDateRange(timesheet?.weekStartDate || '', timesheet?.weekEndDate || '')}
                   </p>

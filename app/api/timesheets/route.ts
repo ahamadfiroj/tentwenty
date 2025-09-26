@@ -41,7 +41,7 @@ export async function GET(request: NextRequest) {
     const userId = session.user.id || session.user.email
     console.log('Querying with userId:', userId)
     
-    const query: any = {
+    const query: Record<string, unknown> = {
       $or: [
         { userId: session.user.id },
         { userId: session.user.email }
@@ -67,7 +67,7 @@ export async function GET(request: NextRequest) {
       query.weekStartDate = {
         $gte: startDate.toISOString().split('T')[0],
         $lte: endDate.toISOString().split('T')[0]
-      }
+      } as Record<string, string>
     }
 
     // Date range filter
@@ -89,7 +89,7 @@ export async function GET(request: NextRequest) {
           query.weekStartDate = {
             $gte: startDate.toISOString().split('T')[0],
             $lte: endOfLastMonth.toISOString().split('T')[0]
-          }
+          } as Record<string, string>
           break
         case 'last3Months':
           startDate = new Date(now.getFullYear(), now.getMonth() - 3, 1)
@@ -99,7 +99,7 @@ export async function GET(request: NextRequest) {
       }
 
       if (dateRange !== 'lastMonth') {
-        query.weekStartDate = { $gte: startDate.toISOString().split('T')[0] }
+        query.weekStartDate = { $gte: startDate.toISOString().split('T')[0] } as Record<string, string>
       }
     }
 
@@ -108,10 +108,10 @@ export async function GET(request: NextRequest) {
     const totalPages = Math.ceil(totalCount / limit)
 
     // Build sort object based on parameters
-    let sortObject: any = {}
+    let sortObject: Record<string, 1 | -1> = {}
     
     if (sortField && ['week', 'date', 'status'].includes(sortField)) {
-      const direction = sortDirection === 'asc' ? 1 : -1
+      const direction: 1 | -1 = sortDirection === 'asc' ? 1 : -1
       
       switch (sortField) {
         case 'week':

@@ -51,7 +51,6 @@ const Dropdown: React.FC<DropdownProps> = ({
   type = 'select',
   size = 'md',
   disabled = false,
-  required = false,
   trigger,
   position = 'left'
 }) => {
@@ -139,7 +138,7 @@ const Dropdown: React.FC<DropdownProps> = ({
   const renderTrigger = () => {
     if (trigger) {
       // Clone the trigger and add onClick handler
-      return React.cloneElement(trigger as React.ReactElement<any>, {
+      return React.cloneElement(trigger as React.ReactElement<{onClick?: (e: React.MouseEvent) => void}>, {
         onClick: (e: React.MouseEvent) => {
           e.preventDefault()
           if (!disabled) setIsOpen(!isOpen)

@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { XMarkIcon, InformationCircleIcon, ChevronDownIcon, MinusIcon, PlusIcon } from '@heroicons/react/24/outline'
+import { XMarkIcon, InformationCircleIcon, MinusIcon, PlusIcon } from '@heroicons/react/24/outline'
 import Dropdown, { DropdownOption } from './Dropdown'
 
 interface TaskFormProps {

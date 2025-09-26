@@ -201,67 +201,6 @@ function generateTasksForWeekWithStatus(weekStart: Date, weekEnd: Date, targetSt
   return tasks
 }
 
-function generateTasksForWeek(weekStart: Date, weekEnd: Date): SeedTask[] {
-  const tasks: SeedTask[] = []
-  const workDays = 5 // Monday to Friday
-
-  // Randomly decide how many hours to work this week (0-50)
-  const targetWeekHours = Math.floor(Math.random() * 51)
-
-  if (targetWeekHours === 0) {
-    return tasks // Return empty array for MISSING status
-  }
-
-  // Distribute hours across work days
-  const hoursPerDay = Math.floor(targetWeekHours / workDays)
-  const remainingHours = targetWeekHours % workDays
-
-  for (let day = 0; day < workDays; day++) {
-    const currentDate = new Date(weekStart)
-    currentDate.setDate(weekStart.getDate() + day)
-
-    let dayHours = hoursPerDay
-    if (day < remainingHours) {
-      dayHours += 1 // Distribute remaining hours to first few days
-    }
-
-    if (dayHours > 0) {
-      // Generate 1-3 tasks for this day
-      const tasksPerDay = Math.min(Math.floor(Math.random() * 3) + 1, Math.ceil(dayHours / 2))
-      const baseHoursPerTask = Math.floor(dayHours / tasksPerDay)
-      let remainingDayHours = dayHours
-
-      for (let taskIndex = 0; taskIndex < tasksPerDay; taskIndex++) {
-        let taskHours = baseHoursPerTask
-
-        // Add remaining hours to last task
-        if (taskIndex === tasksPerDay - 1) {
-          taskHours = remainingDayHours
-        } else {
-          remainingDayHours -= taskHours
-        }
-
-        if (taskHours > 0) {
-          const projectName = projectNames[Math.floor(Math.random() * projectNames.length)]
-          const workType = workTypes[Math.floor(Math.random() * workTypes.length)]
-          const descriptions = taskDescriptions[workType as keyof typeof taskDescriptions]
-          const taskDescription = descriptions[Math.floor(Math.random() * descriptions.length)]
-
-          tasks.push({
-            taskName: `${projectName} - ${workType}`,
-            projectName,
-            workType,
-            taskDescription,
-            hours: taskHours,
-            date: currentDate.toISOString().split('T')[0]
-          })
-        }
-      }
-    }
-  }
-
-  return tasks
-}
 
 function getWeekNumber(date: Date): number {
   const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()))

@@ -2,7 +2,7 @@
 
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useCallback } from 'react'
 import { timesheetApi, dateUtils, ApiTimesheet, ApiError, TimesheetFilters, PaginationInfo } from '@/lib/api'
 import LoadingOverlay from '@/components/LoadingOverlay'
 import SortingArrow from '@/components/SortingArrow'
@@ -13,7 +13,7 @@ import Table, { TableColumn } from '@/components/Table'
 import Pagination from '@/components/Pagination'
 import ErrorComponent from '@/components/ErrorComponent'
 
-interface TimesheetData {
+interface TimesheetData extends Record<string, unknown> {
   id: string
   week: number
   dateRange: string
@@ -78,7 +78,7 @@ export default function DashboardPage() {
       label: 'WEEK #',
       sortable: true,
       width: '120px',
-      render: (value) => <span className="bg-gray-50 px-2 py-1 rounded">{value}</span>
+      render: (value) => <span className="bg-gray-50 px-2 py-1 rounded">{String(value)}</span>
     },
     {
       key: 'dateRange',
@@ -92,8 +92,8 @@ export default function DashboardPage() {
       sortable: true,
       width: '36%',
       render: (value) => (
-        <span className={getStatusBadge(value)}>
-          {value}
+        <span className={getStatusBadge(String(value))}>
+          {String(value)}
         </span>
       )
     },
@@ -105,13 +105,13 @@ export default function DashboardPage() {
       render: (value, row) => (
         <button
           onClick={() => {
-            if (value === 'View' || value === 'Update' || value === 'Create') {
+            if (String(value) === 'View' || String(value) === 'Update' || String(value) === 'Create') {
               router.push(`/timesheet/${row.id}`)
             }
           }}
-          className={getActionButton(value, row.status)}
+          className={getActionButton(String(value))}
         >
-          {value}
+          {String(value)}
         </button>
       )
     }
@@ -123,13 +123,19 @@ export default function DashboardPage() {
     }
   }, [status, router])
 
-  useEffect(() => {
-    if (status === 'authenticated') {
-      loadTimesheets()
-    }
-  }, [status, filters, sortConfig])
+  const formatTimesheetData = useCallback((timesheets: ApiTimesheet[]): TimesheetData[] => {
+    return timesheets.map(timesheet => ({
+      id: timesheet._id,
+      week: timesheet.weekNumber,
+      dateRange: dateUtils.formatDateRange(timesheet.weekStartDate, timesheet.weekEndDate),
+      status: timesheet.status,
+      action: getActionForStatus(timesheet.status),
+      year: timesheet.year,
+      weekStartDate: timesheet.weekStartDate
+    }))
+  }, [])
 
-  const loadTimesheets = async () => {
+  const loadTimesheets = useCallback(async () => {
     try {
       setLoading(true)
       setError(null)
@@ -167,19 +173,13 @@ export default function DashboardPage() {
     } finally {
       setLoading(false)
     }
-  }
+  }, [filters, sortConfig, formatTimesheetData])
 
-  const formatTimesheetData = (timesheets: ApiTimesheet[]): TimesheetData[] => {
-    return timesheets.map(timesheet => ({
-      id: timesheet._id,
-      week: timesheet.weekNumber,
-      dateRange: dateUtils.formatDateRange(timesheet.weekStartDate, timesheet.weekEndDate),
-      status: timesheet.status,
-      action: getActionForStatus(timesheet.status),
-      year: timesheet.year,
-      weekStartDate: timesheet.weekStartDate
-    }))
-  }
+  useEffect(() => {
+    if (status === 'authenticated') {
+      loadTimesheets()
+    }
+  }, [status, loadTimesheets])
 
   const handleFilterChange = (newFilters: Partial<TimesheetFilters>) => {
     setFilters(prev => ({
@@ -261,7 +261,7 @@ export default function DashboardPage() {
     }
   }
 
-  const getActionButton = (action: string, status: string) => {
+  const getActionButton = (action: string) => {
     const baseClasses = 'text-sm font-medium hover:underline cursor-pointer'
     if (action === 'View') {
       return `${baseClasses} text-blue-600`

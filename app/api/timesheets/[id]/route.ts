@@ -6,7 +6,7 @@ import { authOptions } from '../../auth/[...nextauth]/route'
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const session = await getServerSession(authOptions)
@@ -15,9 +15,10 @@ export async function GET(
     }
 
     await connectDB()
+    const { id } = await params
 
     const timesheet = await Timesheet.findOne({
-      _id: params.id,
+      _id: id,
       $or: [
         { userId: session.user.id },
         { userId: session.user.email }
@@ -37,7 +38,7 @@ export async function GET(
 
 export async function PUT(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const session = await getServerSession(authOptions)
@@ -46,13 +47,14 @@ export async function PUT(
     }
 
     await connectDB()
+    const { id } = await params
 
     const body = await request.json()
     const { tasks } = body
 
     const timesheet = await Timesheet.findOneAndUpdate(
       {
-        _id: params.id,
+        _id: id,
         $or: [
           { userId: session.user.id },
           { userId: session.user.email }
@@ -75,7 +77,7 @@ export async function PUT(
 
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const session = await getServerSession(authOptions)
@@ -84,9 +86,10 @@ export async function DELETE(
     }
 
     await connectDB()
+    const { id } = await params
 
     const timesheet = await Timesheet.findOneAndDelete({
-      _id: params.id,
+      _id: id,
       $or: [
         { userId: session.user.id },
         { userId: session.user.email }

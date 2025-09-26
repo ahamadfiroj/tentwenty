@@ -12,7 +12,6 @@ interface NavigationProps {
 }
 
 const Navigation: React.FC<NavigationProps> = ({ 
-  currentPage = 'dashboard',
   className = ""
 }) => {
   const router = useRouter()

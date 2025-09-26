@@ -41,7 +41,7 @@ export async function POST(request: NextRequest) {
     const createdTimesheets = await Timesheet.insertMany(sampleTimesheets)
 
     // Count status distribution for logging
-    const statusCounts = createdTimesheets.reduce((acc: any, timesheet: any) => {
+    const statusCounts = createdTimesheets.reduce((acc: Record<string, number>, timesheet) => {
       acc[timesheet.status] = (acc[timesheet.status] || 0) + 1
       return acc
     }, {})

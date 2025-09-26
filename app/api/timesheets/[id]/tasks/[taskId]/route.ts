@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import connectDB from '@/lib/mongodb'
-import Timesheet from '@/models/Timesheet'
+import Timesheet, { ITask } from '@/models/Timesheet'
 import { authOptions } from '../../../../auth/[...nextauth]/route'
 
 export async function PUT(
   request: NextRequest,
-  { params }: { params: { id: string; taskId: string } }
+  { params }: { params: Promise<{ id: string; taskId: string }> }
 ) {
   try {
     const session = await getServerSession(authOptions)
@@ -15,6 +15,7 @@ export async function PUT(
     }
 
     await connectDB()
+    const { id, taskId } = await params
 
     const body = await request.json()
     const { taskName, projectName, workType, taskDescription, hours, date } = body
@@ -30,7 +31,7 @@ export async function PUT(
     }
 
     const timesheet = await Timesheet.findOne({
-      _id: params.id,
+      _id: id,
       $or: [
         { userId: session.user.id },
         { userId: session.user.email }
@@ -42,7 +43,7 @@ export async function PUT(
     }
 
     const taskIndex = timesheet.tasks.findIndex(
-      (task: any) => task._id?.toString() === params.taskId
+      (task: ITask) => task._id?.toString() === taskId
     )
 
     if (taskIndex === -1) {
@@ -70,7 +71,7 @@ export async function PUT(
 
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { id: string; taskId: string } }
+  { params }: { params: Promise<{ id: string; taskId: string }> }
 ) {
   try {
     const session = await getServerSession(authOptions)
@@ -79,9 +80,10 @@ export async function DELETE(
     }
 
     await connectDB()
+    const { id, taskId } = await params
 
     const timesheet = await Timesheet.findOne({
-      _id: params.id,
+      _id: id,
       $or: [
         { userId: session.user.id },
         { userId: session.user.email }
@@ -93,7 +95,7 @@ export async function DELETE(
     }
 
     const taskIndex = timesheet.tasks.findIndex(
-      (task: any) => task._id?.toString() === params.taskId
+      (task: ITask) => task._id?.toString() === taskId
     )
 
     if (taskIndex === -1) {
