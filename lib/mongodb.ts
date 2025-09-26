@@ -3,7 +3,7 @@ import mongoose from 'mongoose'
 const MONGODB_URI = process.env.MONGO_DB_URI!
 
 if (!MONGODB_URI) {
-  throw new Error('Please define the MONGO_DB_URI environment variable inside .env.local')
+  throw new Error('Please define the MONGO_DB_URI environment variable. Check your environment configuration.')
 }
 
 interface GlobalMongoose {

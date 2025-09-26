@@ -126,7 +126,7 @@ const Table: React.FC<TableProps> = ({
                 {columns.map((column) => (
                   <td
                     key={`${String(row.id) || index}-${column.key}`}
-                    className={`px-6 py-4 whitespace-nowrap text-sm text-gray-900 ${getTextAlign(column.align)}`}
+                    className={`px-6 py-4 whitespace-nowrap text-sm text-gray-900 ${column.key === 'week' ? 'bg-gray-50' : ''} ${getTextAlign(column.align)}`}
                   >
                     {renderCellContent(column, row, index)}
                   </td>

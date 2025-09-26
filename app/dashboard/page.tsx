@@ -78,7 +78,7 @@ export default function DashboardPage() {
       label: 'WEEK #',
       sortable: true,
       width: '120px',
-      render: (value) => <span className="bg-gray-50 px-2 py-1 rounded">{String(value)}</span>
+      render: (value) => String(value),
     },
     {
       key: 'dateRange',
