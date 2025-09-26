@@ -1,36 +1,92 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# TenTwenty Login Project
+
+A Next.js application with TypeScript, Tailwind CSS, and NextAuth.js for secure authentication.
+
+## Features
+
+- **Next.js 15** with App Router
+- **TypeScript** for type safety
+- **Tailwind CSS** for styling
+- **NextAuth.js** for authentication
+- **JWT-based sessions** for secure token storage
+- **Middleware protection** for authenticated routes
+- **Responsive design** optimized for all devices
 
 ## Getting Started
 
-First, run the development server:
+1. **Install dependencies:**
+   ```bash
+   npm install
+   ```
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+2. **Run the development server:**
+   ```bash
+   npm run dev
+   ```
+
+3. **Open your browser and navigate to:**
+   ```
+   http://localhost:3000
+   ```
+
+## Authentication
+
+### Demo Credentials
+
+- **Email:** admin@tentwenty.com
+- **Password:** password123
+
+### How it works
+
+- Uses NextAuth.js with credentials provider
+- JWT tokens for session management
+- Middleware protection for `/dashboard` routes
+- Secure token storage in HTTP-only cookies
+- Automatic redirect to login for unauthenticated users
+
+## Project Structure
+
+```
+tentwenty-login/
+├── app/
+│   ├── api/auth/[...nextauth]/route.ts  # NextAuth configuration
+│   ├── dashboard/page.tsx               # Protected dashboard page
+│   ├── login/page.tsx                   # Login page
+│   ├── layout.tsx                       # Root layout with providers
+│   ├── page.tsx                         # Home page (redirects to login)
+│   └── providers.tsx                    # Session provider wrapper
+├── types/
+│   └── next-auth.d.ts                   # NextAuth TypeScript definitions
+├── middleware.ts                        # Route protection middleware
+└── .env.local                          # Environment variables
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Environment Variables
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Create a `.env.local` file in the root directory:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```env
+NEXTAUTH_SECRET=your-secret-key-here
+NEXTAUTH_URL=http://localhost:3000
+```
 
-## Learn More
+## Security Features
 
-To learn more about Next.js, take a look at the following resources:
+- JWT tokens with secure secret
+- HTTP-only cookies for session storage
+- Middleware-based route protection
+- Automatic session validation
+- CSRF protection via NextAuth.js
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Available Scripts
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- `npm run dev` - Start development server
+- `npm run build` - Build for production
+- `npm run start` - Start production server
+- `npm run lint` - Run ESLint
 
-## Deploy on Vercel
+## Deployment
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+The application is ready for deployment on Vercel, Netlify, or any other Next.js-compatible platform.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Remember to set the appropriate environment variables in your production environment.

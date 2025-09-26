@@ -1,0 +1,144 @@
+'use client'
+
+import React from 'react'
+
+export interface TableColumn {
+  key: string
+  label: string
+  sortable?: boolean
+  width?: string
+  align?: 'left' | 'center' | 'right'
+  render?: (value: any, row: any, index: number) => React.ReactNode
+}
+
+export interface TableProps {
+  columns: TableColumn[]
+  data: any[]
+  loading?: boolean
+  emptyMessage?: string
+  onSort?: (key: string) => void
+  sortConfig?: {
+    field: string | null
+    direction: 'asc' | 'desc'
+  }
+  getSortIcon?: (field: string) => React.ReactNode
+  onRowClick?: (row: any, index: number) => void
+  className?: string
+  headerClassName?: string
+  bodyClassName?: string
+  rowClassName?: string | ((row: any, index: number) => string)
+}
+
+const Table: React.FC<TableProps> = ({
+  columns,
+  data,
+  emptyMessage = 'No data available',
+  onSort,
+  sortConfig,
+  getSortIcon,
+  onRowClick,
+  className = '',
+  headerClassName = '',
+  bodyClassName = '',
+  rowClassName = ''
+}) => {
+  const handleHeaderClick = (column: TableColumn) => {
+    if (column.sortable && onSort) {
+      onSort(column.key)
+    }
+  }
+
+  const getColumnWidth = (column: TableColumn) => {
+    if (column.width) {
+      return { width: column.width }
+    }
+    return {}
+  }
+
+  const getTextAlign = (align: string = 'left') => {
+    switch (align) {
+      case 'center':
+        return 'text-center'
+      case 'right':
+        return 'text-right'
+      default:
+        return 'text-left'
+    }
+  }
+
+  const getRowClassName = (row: any, index: number) => {
+    if (typeof rowClassName === 'function') {
+      return rowClassName(row, index)
+    }
+    return rowClassName
+  }
+
+  const renderCellContent = (column: TableColumn, row: any, index: number) => {
+    if (column.render) {
+      return column.render(row[column.key], row, index)
+    }
+    return row[column.key]
+  }
+
+  return (
+    <div className="overflow-hidden">
+      <table className={`min-w-full divide-y divide-gray-200 ${className}`}>
+        <thead className={`bg-gray-50 ${headerClassName}`}>
+          <tr>
+            {columns.map((column) => (
+              <th
+                key={column.key}
+                style={getColumnWidth(column)}
+                className={`
+                  px-6 py-3 ${getTextAlign(column.align)} text-xs font-medium text-gray-500 uppercase tracking-wider
+                  ${column.sortable ? 'cursor-pointer hover:bg-gray-100 select-none' : ''}
+                `}
+                onClick={() => handleHeaderClick(column)}
+              >
+                {column.sortable ? (
+                  <div className="flex items-center space-x-1">
+                    <span>{column.label}</span>
+                    {getSortIcon && getSortIcon(column.key)}
+                  </div>
+                ) : (
+                  column.label
+                )}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody className={`bg-white divide-y divide-gray-200 ${bodyClassName}`}>
+          {data.length === 0 ? (
+            <tr>
+              <td 
+                colSpan={columns.length} 
+                className="px-6 py-8 text-center text-sm text-gray-500"
+              >
+                {emptyMessage}
+              </td>
+            </tr>
+          ) : (
+            data.map((row, index) => (
+              <tr
+                key={row.id || index}
+                className={`hover:bg-gray-50 ${onRowClick ? 'cursor-pointer' : ''} ${getRowClassName(row, index)}`}
+                onClick={() => onRowClick && onRowClick(row, index)}
+              >
+                {columns.map((column) => (
+                  <td
+                    key={`${row.id || index}-${column.key}`}
+                    className={`px-6 py-4 whitespace-nowrap text-sm text-gray-900 ${getTextAlign(column.align)}`}
+                  >
+                    {renderCellContent(column, row, index)}
+                  </td>
+                ))}
+              </tr>
+            ))
+          )}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+export default Table
